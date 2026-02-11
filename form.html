@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Authentication</title>
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.2/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+
+    background: url("https://tse1.mm.bing.net/th/id/OIP.oc8zyd1AylIpPOSH0mUs_gHaGl?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3")
+                no-repeat center center/cover;
+    padding: 20px;
+}
+
+/* 🔥 Glass UI Form Box (Transparent + Blur) */
+.main-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+
+    background: rgba(255, 255, 255, 0.05); /* transparent */
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+
+    text-align: center;
+}
+
+/* 🔥 Heading */
+.main-container h1,
+.main-container h2 {
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-shadow: 0px 0px 10px rgba(255,255,255,0.3);
+}
+
+/* Input box */
+.input-box {
+    position: relative;
+    width: 100%;
+    height: 50px;
+    margin: 25px 0;
+}
+
+.input-box input {
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.1); 
+    border: 2px solid rgba(255, 255, 255, 0.6); 
+    border-radius: 40px;
+    padding: 0 20px;
+
+    color: #ffffff; 
+    font-size: 1.05em;
+
+    transition: 0.3s;
+}
+
+.input-box input::placeholder {
+    color: rgba(255, 255, 255, 15); 
+    font-weight: 500;
+}
+
+.input-box input:focus {
+    border-color: #c084fc; 
+    background: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.6);
+}
+
+
+.input-box i {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2em;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+}
+
+.btn {
+    width: 100%;
+    height: 45px;
+    background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+    color: #ffffff;
+    border: none;
+    border-radius: 40px;
+
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: linear-gradient(90deg, #3d227b, #6d28d9);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+}
+
+/* Links */
+.main-container p {
+    color: #e5e7eb;
+    margin-top: 15px;
+}
+
+.main-container p a {
+    color: #331552;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.main-container p a:hover {
+    text-decoration: underline;
+}
+    </style>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+</head>
+<body>
+    <div class="main-container">
+        <div id="loading-container">
+            <h2>Loading...</h2>
+        </div>
+        <div id="auth-forms-section" style="display:none;">
+            <div class="form-section" id="login-form">
+                <form id="login_form">
+                    <h1>Login</h1>
+                    <div class="input-box">
+                        <input type="text" id="login-username" placeholder="Username" required>
+                        <i class="bx bxs-user"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" id="login-password" placeholder="Password" required>
+                        <i class='bx bxs-hide' id='toggle-login-password'></i>
+                    </div>
+                    <div class="remember-forgot">
+                        <label><input type="checkbox" id="remember-me"> Remember Me</label>
+                        <a href="#" id="forgot-password">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                    <p>Don't have an account? <a href="#" id="show-signup">Sign Up</a></p>
+                </form>
+            </div>
+            <div class="form-section" id="signup-form" style="display:none;">
+                <form id="signup_form">
+                    <h1>Sign Up</h1>
+                    <div class="input-box">
+                        <input type="text" id="signup-username" placeholder="Username" required>
+                        <i class='bx bxs-user'></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="email" id="signup-email" placeholder="Email" required>
+                        <i class='bx bxs-envelope'></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" id="signup-password" placeholder="Password" required>
+                        <small id="password-strength-msg" style="color:red;"></small>
+                        <i class='bx bxs-hide toggle-password' data-target="signup-password"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
+                        <i class='bx bxs-hide toggle-password' data-target="signup-confirm-password"></i>
+                    </div>
+
+                    <button type="submit" class="btn" id="signup-btn">Sign Up</button>
+                    <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+                </form>
+            </div>
+            <div class="form-section" id="forgot-password-form" style="display:none;">
+                <form id="forgot_password_form">
+                    <h1>Forgot Password</h1>
+                    <div class="input-box">
+                        <input type="email" id="forgot-email" placeholder="Enter your registered email" required>
+                        <i class='bx bxs-envelope'></i>
+                    </div>
+                    <button type="submit" class="btn">Send Verification Link</button>
+                    <p><a href="#" id="back-to-login">Back to Login</a></p>
+                </form>
+            </div>
+            <div class="form-section" id="reset-password-form" style="display:none;">
+                <form id="reset_password_form">
+                    <h1>Reset Password</h1>
+                    <div class="input-box">
+                        <input type="password" id="reset-new-password" placeholder="New Password" required>
+                        <i class='bx bxs-lock-alt'></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" id="reset-confirm-password" placeholder="Confirm Password" required>
+                        <i class='bx bxs-lock-alt'></i>
+                    </div>
+                    <button type="submit" class="btn">Reset Password</button>
+                    <p><a href="#" id="back-to-login-from-reset">Back to Login</a></p>
+                </form>
+            </div>
+        </div>
+        <div id="user-details-page-container" style="display:none;">
+            <h2>Personal Details</h2>
+            <p>Username: <span id="display-username"></span></p>
+            <p>Email: <span id="display-email"></span></p>
+            <p>Phone: <span id="display-phone"></span></p>
+            <button id="logout-btn" class="btn">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:5000';
+
+        // Helper function to show floating messages
+        function showMessage(message, type = 'info') {
+            const box = document.createElement('div');
+            box.style.cssText = `
+                position:fixed; top:20px; right:20px; background-color:${type==='error'?'#f44336':'#4CAF50'};
+                color:white; padding:15px; border-radius:5px; box-shadow:0 4px 8px rgba(0,0,0,0.2);
+                z-index:1000; opacity:0; transition:opacity 0.5s ease-in-out; font-family:'Inter',sans-serif;
+            `;
+            box.textContent = message;
+            document.body.appendChild(box);
+            setTimeout(() => { box.style.opacity = 1; }, 10);
+            setTimeout(() => { box.style.opacity = 0; setTimeout(() => box.remove(), 500); }, 3000);
+        }
+
+        // Functions to manage UI visibility
+        function updateUIForLoggedInUser(user) {
+            document.getElementById('loading-container').style.display = 'none';
+            document.getElementById('auth-forms-section').style.display = 'none';
+            document.getElementById('user-details-page-container').style.display = 'block';
+            document.getElementById('display-username').textContent = user.username;
+            document.getElementById('display-email').textContent = user.email;
+            document.getElementById('display-phone').textContent = user.phone || '';
+        }
+
+        function updateUIForLoggedOutUser() {
+            document.getElementById('loading-container').style.display = 'none';
+            document.getElementById('auth-forms-section').style.display = 'block';
+            document.getElementById('user-details-page-container').style.display = 'none';
+        }
+
+        function toggleForm(type) {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('forgot-password-form').style.display = 'none';
+            document.getElementById('reset-password-form').style.display = 'none';
+
+            if (type === 'login') {
+                document.getElementById('login-form').style.display = 'block';
+            } else if (type === 'signup') {
+                document.getElementById('signup-form').style.display = 'block';
+            } else if (type === 'forgot') {
+                document.getElementById('forgot-password-form').style.display = 'block';
+            } else if (type === 'reset') {
+                document.getElementById('reset-password-form').style.display = 'block';
+            }
+        }
+
+        // Check the URL for a password reset token on page load
+        async function checkUrlAndRender() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('token')) {
+                updateUIForLoggedOutUser(); 
+                toggleForm('reset'); 
+            } else {
+                checkSessionAndRender(); 
+            }
+        }
+
+        function wirePasswordToggle() {
+            const toggleIcon = document.getElementById('toggle-login-password');
+            const passwordInput = document.getElementById('login-password');
+
+            if (toggleIcon && passwordInput) {
+                toggleIcon.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    if (type === 'text') {
+                        toggleIcon.classList.remove('bxs-hide');
+                        toggleIcon.classList.add('bxs-show');
+                    } else {
+                        toggleIcon.classList.remove('bxs-show');
+                        toggleIcon.classList.add('bxs-hide');
+                    }
+                });
+            }
+        }
+        function wireAllPasswordToggles() {
+            document.querySelectorAll('.toggle-password').forEach(icon => {
+                icon.addEventListener('click', () => {
+                    const inputId = icon.getAttribute('data-target');
+                    const input = document.getElementById(inputId);
+                    if (input.type === "password") {
+                        input.type = "text";
+                        icon.classList.remove("bxs-hide");
+                        icon.classList.add("bxs-show");
+                    } else {
+                        input.type = "password";
+                        icon.classList.remove("bxs-show");
+                        icon.classList.add("bxs-hide");
+                    }
+                });
+            });
+        }
+        function wireLogin() {
+            const form = document.getElementById('login_form');
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                try {
+                    const res = await fetch(`${API}/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json();
+                   if (res.ok) {
+                    showMessage(`Welcome back, ${data.user.username}!`);
+                    updateUIForLoggedInUser(data.user);                     
+                    } else showMessage(data.message || "Invalid credentials", "error");
+                } catch (err) { console.error(err); showMessage("Login error", "error"); }
+            });
+        }
+        function wireSignup() {
+            const form = document.getElementById('signup_form');
+            const passwordInput = document.getElementById('signup-password');
+            const passwordStrengthMsg = document.getElementById('password-strength-msg');
+            const signupButton = document.getElementById('signup-btn');
+            
+            // Initial state: button is disabled
+            signupButton.disabled = true;
+
+            // Real-time password strength checker
+            passwordInput.addEventListener('keyup', () => {
+                const password = passwordInput.value;
+                let strength = 0;
+                let message = '';
+
+                if (password.length >= 8) {
+                    strength++;
+                } else {
+                    message = 'Password must be at least 8 characters long.';
+                }
+
+                if (/[A-Z]/.test(password)) strength++;
+                if (/[a-z]/.test(password)) strength++;
+                if (/[0-9]/.test(password)) strength++;
+                if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/.test(password)) strength++;
+
+                if (password.length < 8) {
+                    message = 'Password must be at least 8 characters long.';
+                    passwordStrengthMsg.style.color = 'red';
+                    signupButton.disabled = true;
+                } else if (strength < 3) {
+                    message = 'Weak Password';
+                    passwordStrengthMsg.style.color = 'orange';
+                    signupButton.disabled = true;
+                } else if (strength < 5) {
+                    message = 'Good Password';
+                    passwordStrengthMsg.style.color = 'yellow';
+                    signupButton.disabled = false;
+                } else {
+                    message = 'Strong Password';
+                    passwordStrengthMsg.style.color = 'green';
+                    signupButton.disabled = false;
+                }
+
+                passwordStrengthMsg.textContent = message;
+            });
+
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (signupButton.disabled) {
+                    showMessage("Please provide a strong enough password.", "error");
+                    return;
+                }
+
+                const username = document.getElementById('signup-username').value;
+                const email = document.getElementById('signup-email').value;
+                const password = passwordInput.value;
+                const confirm = document.getElementById('signup-confirm-password').value;
+
+                if (password !== confirm) {
+                    showMessage("Passwords do not match", "error");
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${API}/signup`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, email, password })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        showMessage("Signup successful! Please login.");
+                        toggleForm('login');
+                        form.reset();
+                    } else showMessage(data.message || "Signup failed", "error");
+                } catch (err) { console.error(err); showMessage("Signup error", "error"); }
+            });
+        }
+
+        function wireLogout() {
+            const btn = document.getElementById('logout-btn');
+            btn?.addEventListener('click', async () => {
+                try {
+                    await fetch(`${API}/logout`, { method: 'POST', credentials: 'include' });
+                    updateUIForLoggedOutUser();
+                    showMessage("Logged out successfully!");
+                } catch (err) { console.error(err); showMessage("Logout failed", "error"); }
+            });
+        }
+        
+        function wireForgotPassword() {
+            const form = document.getElementById('forgot_password_form');
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('forgot-email').value;
+                try {
+                    const res = await fetch(`${API}/forgot-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        showMessage(data.message);
+                        toggleForm('login');
+                        form.reset();
+                    } else {
+                        showMessage(data.message || "Failed to send reset email.", "error");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showMessage("Request failed. Please try again.", "error");
+                }
+            });
+        }
+        
+        function wireResetPassword() {
+            const form = document.getElementById('reset_password_form');
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const params = new URLSearchParams(window.location.search);
+                const token = params.get('token');
+                const newPassword = document.getElementById('reset-new-password').value;
+                const confirmPassword = document.getElementById('reset-confirm-password').value;
+
+                if (newPassword !== confirmPassword) {
+                    showMessage("Passwords do not match.", "error");
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${API}/reset-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token, password: newPassword })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        showMessage("Password reset successful! Please log in with your new password.");
+                        toggleForm('login');
+                        form.reset();
+                    } else {
+                        showMessage(data.message || "Password reset failed.", "error");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showMessage("Reset password failed. Please try again.", "error");
+                }
+            });
+        }
+
+        function wireFormToggles() {
+            document.getElementById('show-signup')?.addEventListener('click', e => { e.preventDefault(); toggleForm('signup'); });
+            document.getElementById('show-login')?.addEventListener('click', e => { e.preventDefault(); toggleForm('login'); });
+            document.getElementById('forgot-password')?.addEventListener('click', e => { e.preventDefault(); toggleForm('forgot'); });
+            document.getElementById('back-to-login')?.addEventListener('click', e => { e.preventDefault(); toggleForm('login'); });
+            document.getElementById('back-to-login-from-reset')?.addEventListener('click', e => { e.preventDefault(); toggleForm('login'); });
+        }
+
+        // ---------- Session Check ----------
+        async function checkSessionAndRender() {
+            try {
+                const res = await fetch(`${API}/session`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.loggedIn) {
+                    updateUIForLoggedInUser(data.user);
+                } else {
+                    updateUIForLoggedOutUser();
+                }
+            } catch (err) {
+                console.error(err);
+                updateUIForLoggedOutUser();
+            }
+        }
+        // ---------- Init ----------
+        window.addEventListener('DOMContentLoaded', () => {
+            wireLogin();
+            wireSignup();
+            wireLogout();
+            wireForgotPassword();
+            wireResetPassword();
+            wireFormToggles();
+            wirePasswordToggle();
+            wireAllPasswordToggles();
+            checkUrlAndRender();
+        });
+    </script>
+</body>
+</html>
